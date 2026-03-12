@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>NeoSlicer Pro — Anycubic Kobra 2 Neo</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@700;900&display=swap');
+:root{
+  --bg:#07090d;--panel:#0f1219;--panel2:#141820;--panel3:#191e28;
+  --b1:#1c2433;--b2:#232d3e;
+  --ac:#00d4ff;--ac2:#ff6600;--ac3:#00ff88;--ac4:#ff3355;
+  --tx:#c5d4e8;--tx2:#7a90aa;--mu:#3d4f66;
+  --hot:#ff3333;--warn:#ffaa00;--ok:#00cc66;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--tx);font-family:'Rajdhani',sans-serif;font-size:14px;display:flex;flex-direction:column;}
+::-webkit-scrollbar{width:4px;height:4px;}::-webkit-scrollbar-track{background:var(--panel);}::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px;}
+
+/* HEADER */
+header{height:46px;background:var(--panel);border-bottom:1px solid var(--b1);display:flex;align-items:center;padding:0 14px;gap:12px;flex-shrink:0;position:relative;z-index:100;}
+header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--ac),transparent 55%);}
+.logo{font-family:'Orbitron',monospace;font-size:15px;font-weight:900;color:var(--ac);letter-spacing:3px;text-shadow:0 0 18px rgba(0,212,255,.35);white-space:nowrap;}
+.logo b{color:var(--ac2);}
+.badge{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--mu);border:1px solid var(--b2);padding:2px 7px;border-radius:2px;white-space:nowrap;}
+.hsep{width:1px;height:22px;background:var(--b2);}
+.hstat{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--tx2);display:flex;align-items:center;gap:6px;}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--mu);flex-shrink:0;transition:.3s;}
+.dot.ok{background:var(--ok);box-shadow:0 0 8px var(--ok);}
+.dot.warn{background:var(--warn);}
+.hright{margin-left:auto;display:flex;gap:6px;}
+.btn{background:transparent;border:1px solid var(--b2);color:var(--tx2);padding:5px 12px;border-radius:3px;cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:.4px;transition:.15s;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;}
+.btn:hover{border-color:var(--ac);color:var(--ac);}
+.btn.pri{background:var(--ac);color:#000;border-color:var(--ac);}
+.btn.pri:hover{background:#00eeff;box-shadow:0 0 16px rgba(0,212,255,.4);}
+.btn.suc{background:var(--ac3);color:#000;border-color:var(--ac3);}
+.btn.suc:hover{background:#00ffaa;box-shadow:0 0 14px rgba(0,255,136,.4);}
+.btn:disabled{opacity:.3;cursor:not-allowed;pointer-events:none;}
+
+/* TOOLBAR */
+.tb{height:36px;background:var(--panel2);border-bottom:1px solid var(--b1);display:flex;align-items:center;padding:0 10px;gap:3px;flex-shrink:0;}
+.tg{display:flex;gap:2px;padding-right:8px;margin-right:4px;border-right:1px solid var(--b1);}
+.tg:last-child{border:none;margin-left:auto;}
+.tbtn{background:transparent;border:1px solid transparent;color:var(--tx2);padding:3px 9px;border-radius:2px;cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;transition:.12s;white-space:nowrap;}
+.tbtn:hover{background:var(--panel3);color:var(--tx);}
+.tbtn.on{background:rgba(0,212,255,.1);border-color:var(--ac);color:var(--ac);}
+.coord{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--mu);}
+
+/* APP */
+.app{display:flex;flex:1;overflow:hidden;min-height:0;}
+
+/* LEFT PANEL */
+.lp{width:228px;min-width:228px;background:var(--panel);border-right:1px solid var(--b1);display:flex;flex-direction:column;overflow:hidden;}
+.ptabs{display:flex;border-bottom:1px solid var(--b1);}
+.ptab{flex:1;padding:7px 2px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.5px;cursor:pointer;color:var(--tx2);border-bottom:2px solid transparent;transition:.15s;font-family:'Rajdhani',sans-serif;}
+.ptab.on{color:var(--ac);border-bottom-color:var(--ac);}
+.lscroll{flex:1;overflow-y:auto;padding:10px;}
+.sec{margin-bottom:14px;}
+.sechd{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--ac);letter-spacing:1.2px;margin-bottom:7px;display:flex;align-items:center;gap:5px;}
+.sechd::after{content:'';flex:1;height:1px;background:var(--b2);}
+.field{margin-bottom:7px;}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--tx2);margin-bottom:3px;}
+.frow{display:flex;gap:5px;align-items:center;}
+input[type=number],select{background:var(--panel3);border:1px solid var(--b2);color:var(--tx);padding:4px 7px;border-radius:2px;font-family:'Share Tech Mono',monospace;font-size:12px;width:100%;outline:none;transition:.12s;}
+input[type=number]:focus,select:focus{border-color:var(--ac);}
+select option{background:var(--panel3);}
+.unit{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--mu);min-width:22px;flex-shrink:0;}
+input[type=range]{-webkit-appearance:none;width:100%;height:3px;border-radius:2px;background:var(--b2);outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--ac);cursor:pointer;border:2px solid var(--bg);}
+.rrow{display:flex;align-items:center;gap:7px;}
+.rval{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--ac);min-width:36px;text-align:right;}
+.togrow{display:flex;justify-content:space-between;align-items:center;padding:2px 0;}
+.toglbl{font-size:12px;font-weight:600;color:var(--tx2);}
+.tog{position:relative;width:30px;height:16px;cursor:pointer;flex-shrink:0;}
+.tog input{opacity:0;width:0;height:0;position:absolute;}
+.togtrack{position:absolute;inset:0;background:var(--b2);border-radius:8px;transition:.2s;}
+.tog input:checked+.togtrack{background:var(--ac);}
+.togdot{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:.2s;}
+.tog input:checked~.togdot{left:16px;}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-bottom:7px;}
+.pbtn{background:var(--panel3);border:1px solid var(--b2);padding:5px 3px;border-radius:2px;cursor:pointer;text-align:center;transition:.12s;}
+.pbtn:hover,.pbtn.on{border-color:var(--ac);background:rgba(0,212,255,.07);}
+.pbtn .pi{font-size:17px;display:block;}
+.pbtn .pl{font-size:9px;color:var(--tx2);font-family:'Share Tech Mono',monospace;}
+.pbtn.on .pl{color:var(--ac);}
+
+/* VIEWPORT */
+.vp{flex:1;position:relative;overflow:hidden;background:#050709;min-width:0;}
+#c3d{position:absolute;inset:0;}
+#c3d canvas{display:block;width:100%!important;height:100%!important;}
+#c2d{position:absolute;inset:0;display:none;width:100%;height:100%;}
+#cgc{position:absolute;inset:0;display:none;background:#06080d;padding:12px;font-family:'Share Tech Mono',monospace;font-size:11px;overflow-y:auto;line-height:1.65;white-space:pre-wrap;}
+.dropzone{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:20;background:rgba(5,7,9,.88);}
+.dropzone.hidden{display:none;}
+.dico{font-size:56px;opacity:.3;}
+.dtitle{font-family:'Orbitron',monospace;font-size:16px;color:var(--tx2);letter-spacing:2px;}
+.dsub{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--mu);}
+.dropzone.over .dico{opacity:.7;}
+.dropzone.over .dtitle{color:var(--ac);}
+.hint{position:absolute;top:10px;left:10px;font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(170,190,210,.22);pointer-events:none;line-height:1.9;}
+.pbar{position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--b1);z-index:30;display:none;}
+.pfill{height:100%;background:linear-gradient(90deg,var(--ac),var(--ac3));width:0%;transition:width .25s;}
+.pmsg{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--ac);white-space:nowrap;display:none;}
+.lrail{position:absolute;right:0;top:0;bottom:0;width:26px;display:none;flex-direction:column;align-items:center;padding:5px 0;background:rgba(5,7,9,.8);border-left:1px solid var(--b1);}
+.lrtop,.lrbot{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--ac);}
+.lrbot{color:var(--mu);}
+#lslider{writing-mode:vertical-lr;direction:rtl;flex:1;width:14px;margin:3px 0;cursor:pointer;}
+
+/* RIGHT PANEL */
+.rp{width:235px;min-width:235px;background:var(--panel);border-left:1px solid var(--b1);display:flex;flex-direction:column;overflow:hidden;}
+.rpsec{border-bottom:1px solid var(--b1);padding:10px;}
+.rphd{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--ac);letter-spacing:1px;margin-bottom:8px;}
+.lnav{display:flex;align-items:center;gap:5px;margin-bottom:7px;}
+.nbtn{background:var(--panel3);border:1px solid var(--b2);color:var(--tx2);width:25px;height:25px;border-radius:2px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:.12s;}
+.nbtn:hover{border-color:var(--ac);color:var(--ac);}
+.ldisp{flex:1;text-align:center;}
+.ldn{font-family:'Share Tech Mono',monospace;font-size:17px;color:var(--ac);font-weight:700;line-height:1;}
+.ldt{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--mu);}
+.animrow{display:flex;gap:3px;margin-bottom:6px;}
+.abtn{flex:1;background:var(--panel3);border:1px solid var(--b2);color:var(--tx2);padding:4px;border-radius:2px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:10px;text-align:center;transition:.12s;}
+.abtn:hover,.abtn.on{border-color:var(--ac);color:var(--ac);}
+.spdrow{display:flex;gap:3px;align-items:center;}
+.spdlbl{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--tx2);}
+.sbtn{background:var(--panel3);border:1px solid var(--b2);color:var(--mu);padding:2px 5px;border-radius:2px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:9px;transition:.12s;}
+.sbtn:hover,.sbtn.on{color:var(--ac);border-color:var(--ac);}
+.gcprev{background:#060810;border:1px solid var(--b1);border-radius:2px;padding:7px;font-family:'Share Tech Mono',monospace;font-size:10px;height:155px;overflow-y:auto;line-height:1.55;}
+.sc{background:var(--panel3);border:1px solid var(--b1);border-radius:3px;padding:8px 10px;margin-bottom:6px;}
+.sr{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px;}
+.sr:last-child{margin-bottom:0;}
+.sk{font-size:11px;color:var(--tx2);font-weight:600;}
+.sv{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--tx);}
+.sv.ac{color:var(--ac);}
+.sv.ok{color:var(--ok);}
+.sv.wn{color:var(--warn);}
+
+/* GC COLORS */
+.gc-cm{color:#4a7a4a;}.gc-mv{color:#6aa0cc;}.gc-ex{color:#3daa88;}.gc-tp{color:#bb7744;}.gc-cd{color:#c4a840;}.gc-ly{color:#7777bb;}
+
+/* NOTIF */
+.notif{position:fixed;bottom:18px;right:18px;padding:9px 14px;border-radius:3px;font-family:'Share Tech Mono',monospace;font-size:11px;z-index:9999;transform:translateX(260px);transition:transform .25s;border-left:3px solid var(--ac);}
+.notif.show{transform:translateX(0);}
+.notif.ok{background:rgba(0,200,100,.12);border-color:var(--ok);color:var(--ok);}
+.notif.info{background:rgba(0,212,255,.08);border-color:var(--ac);color:var(--ac);}
+.notif.warn{background:rgba(255,170,0,.1);border-color:var(--warn);color:var(--warn);}
+.notif.err{background:rgba(255,50,50,.12);border-color:var(--hot);color:var(--hot);}
+
+/* CTX */
+.ctx{position:fixed;background:var(--panel2);border:1px solid var(--b2);border-radius:3px;z-index:9999;min-width:150px;padding:3px 0;box-shadow:0 8px 28px rgba(0,0,0,.7);display:none;}
+.ctx.on{display:block;}
+.ci{padding:6px 12px;font-size:13px;cursor:pointer;color:var(--tx2);font-weight:600;transition:.1s;}
+.ci:hover{background:var(--panel3);color:var(--tx);}
+.ci.red{color:var(--hot);}
+.ci.red:hover{background:rgba(255,50,50,.08);}
+.csep{height:1px;background:var(--b1);margin:2px 0;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">NEO<b>SLICER</b><span style="font-size:9px;color:var(--mu);margin-left:5px;letter-spacing:1px">PRO</span></div>
+  <div class="badge">ANYCUBIC KOBRA 2 NEO · 220×220×250mm · 0.4mm</div>
+  <div class="hsep"></div>
+  <div class="hstat"><div class="dot" id="sdot"></div><span id="stxt">No file loaded</span></div>
+  <div class="hright">
+    <button class="btn pri" onclick="document.getElementById('fi').click()">📂 Open STL</button>
+    <input type="file" id="fi" accept=".stl,.STL" style="display:none" onchange="loadFile(this.files[0])">
+    <button class="btn" id="btnSlice" disabled onclick="doSlice()">⚙ Slice</button>
+    <button class="btn suc" id="btnExport" disabled onclick="exportGcode()">💾 Export G-Code</button>
+  </div>
+</header>
+
+<div class="tb">
+  <div class="tg">
+    <button class="tbtn on" id="vb3d" onclick="setView('3d')">🧊 3D</button>
+    <button class="tbtn" id="vblayer" onclick="setView('layer')">🗂 Layers</button>
+    <button class="tbtn" id="vbgcode" onclick="setView('gcode')">📋 G-Code</button>
+  </div>
+  <div class="tg">
+    <button class="tbtn on" id="tbMove" onclick="setTool('move')" title="G">✥ Move</button>
+    <button class="tbtn" id="tbRotate" onclick="setTool('rotate')" title="R">↻ Rotate</button>
+    <button class="tbtn" id="tbScale" onclick="setTool('scale')" title="S">⇲ Scale</button>
+  </div>
+  <div class="tg">
+    <button class="tbtn" onclick="doCenter()">⊕ Center</button>
+    <button class="tbtn" onclick="doFloor()">⬇ Floor</button>
+    <button class="tbtn" onclick="doReset()">↺ Reset</button>
+    <button class="tbtn" onclick="doMirror('x')">⇄ Mirror X</button>
+    <button class="tbtn" onclick="doMirror('z')">⇅ Mirror Y</button>
+  </div>
+  <div class="tg">
+    <button class="tbtn" onclick="setCam('front')">Front</button>
+    <button class="tbtn" onclick="setCam('top')">Top</button>
+    <button class="tbtn" onclick="setCam('iso')">Iso</button>
+    <button class="tbtn" onclick="setCam('side')">Side</button>
+  </div>
+  <div class="tg"><span class="coord" id="coordLbl">—</span></div>
+</div>
+
+<div class="app">
+
+<!-- LEFT PANEL -->
+<div class="lp">
+  <div class="ptabs">
+    <div class="ptab on" id="pt0" onclick="setPTab(0)">PRINT</div>
+    <div class="ptab" id="pt1" onclick="setPTab(1)">SUPPORT</div>
+    <div class="ptab" id="pt2" onclick="setPTab(2)">STATS</div>
+  </div>
+
+  <!-- PRINT -->
+  <div id="pp0" class="lscroll">
+    <div class="sec">
+      <div class="sechd">MATERIAL</div>
+      <div class="field"><label>Profile</label>
+        <select id="sMat" onchange="applyPreset()">
+          <option value="pla">PLA</option><option value="pla+">PLA+</option>
+          <option value="petg">PETG</option><option value="abs">ABS</option>
+          <option value="tpu">TPU (Flex)</option><option value="asa">ASA</option>
+        </select>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sechd">LAYER</div>
+      <div class="field"><label>Layer Height</label>
+        <select id="sLH" onchange="P.lh=+this.value">
+          <option value="0.05">0.05 mm – Ultra Fine</option>
+          <option value="0.08">0.08 mm – Fine</option>
+          <option value="0.10">0.10 mm – Fine</option>
+          <option value="0.15">0.15 mm – Normal</option>
+          <option value="0.20" selected>0.20 mm – Standard</option>
+          <option value="0.24">0.24 mm – Standard</option>
+          <option value="0.28">0.28 mm – Draft</option>
+          <option value="0.32">0.32 mm – Draft</option>
+        </select>
+      </div>
+      <div class="field"><label>First Layer Height</label><div class="frow"><input type="number" id="nFLH" value="0.24" min="0.1" max="0.4" step="0.01" style="flex:1" onchange="P.flh=+this.value"><span class="unit">mm</span></div></div>
+      <div class="field"><label>Line Width</label><div class="frow"><input type="number" id="nLW" value="0.42" min="0.3" max="0.8" step="0.01" style="flex:1" onchange="P.lw=+this.value"><span class="unit">mm</span></div></div>
+    </div>
+    <div class="sec">
+      <div class="sechd">WALLS</div>
+      <div class="field"><label>Outer Walls</label><div class="rrow"><input type="range" min="1" max="8" value="2" id="rOW" oninput="P.ow=+this.value;document.getElementById('vOW').textContent=this.value"><span class="rval" id="vOW">2</span></div></div>
+      <div class="field"><label>Inner Walls</label><div class="rrow"><input type="range" min="0" max="8" value="2" id="rIW" oninput="P.iw=+this.value;document.getElementById('vIW').textContent=this.value"><span class="rval" id="vIW">2</span></div></div>
+      <div class="field"><label>Top Solid Layers</label><div class="rrow"><input type="range" min="1" max="12" value="4" id="rTL" oninput="P.tl=+this.value;document.getElementById('vTL').textContent=this.value"><span class="rval" id="vTL">4</span></div></div>
+      <div class="field"><label>Bottom Solid Layers</label><div class="rrow"><input type="range" min="1" max="12" value="4" id="rBL" oninput="P.bl=+this.value;document.getElementById('vBL').textContent=this.value"><span class="rval" id="vBL">4</span></div></div>
+    </div>
+    <div class="sec">
+      <div class="sechd">INFILL</div>
+      <div class="pgrid">
+        <div class="pbtn on" onclick="setPat('lines',this)"><span class="pi">≡</span><span class="pl">Lines</span></div>
+        <div class="pbtn" onclick="setPat('grid',this)"><span class="pi">⊞</span><span class="pl">Grid</span></div>
+        <div class="pbtn" onclick="setPat('triangle',this)"><span class="pi">△</span><span class="pl">Triangle</span></div>
+        <div class="pbtn" onclick="setPat('honeycomb',this)"><span class="pi">⬡</span><span class="pl">Honeycomb</span></div>
+        <div class="pbtn" onclick="setPat('concentric',this)"><span class="pi">◎</span><span class="pl">Concentric</span></div>
+        <div class="pbtn" onclick="setPat('gyroid',this)"><span class="pi">〜</span><span class="pl">Gyroid</span></div>
+      </div>
+      <div class="field"><label>Density</label><div class="rrow"><input type="range" min="0" max="100" value="20" id="rInf" oninput="P.inf=+this.value;document.getElementById('vInf').textContent=this.value+'%'"><span class="rval" id="vInf">20%</span></div></div>
+      <div class="field"><label>Infill Overlap</label><div class="rrow"><input type="range" min="0" max="50" value="25" id="rIOvl" oninput="P.iOvl=+this.value;document.getElementById('vIOvl').textContent=this.value+'%'"><span class="rval" id="vIOvl">25%</span></div></div>
+    </div>
+    <div class="sec">
+      <div class="sechd">SPEED (mm/s)</div>
+      <div class="field"><label>Outer Wall</label><div class="frow"><input type="number" id="nSOW" value="50" min="5" max="300" style="flex:1" onchange="P.spOw=+this.value"><span class="unit">mm/s</span></div></div>
+      <div class="field"><label>Inner Wall</label><div class="frow"><input type="number" id="nSIW" value="80" min="5" max="400" style="flex:1" onchange="P.spIw=+this.value"><span class="unit">mm/s</span></div></div>
+      <div class="field"><label>Infill</label><div class="frow"><input type="number" id="nSInf" value="150" min="10" max="500" style="flex:1" onchange="P.spInf=+this.value"><span class="unit">mm/s</span></div></div>
+      <div class="field"><label>Top/Bottom</label><div class="frow"><input type="number" id="nSTop" value="40" min="5" max="200" style="flex:1" onchange="P.spTop=+this.value"><span class="unit">mm/s</span></div></div>
+      <div class="field"><label>Travel</label><div class="frow"><input type="number" id="nSTrv" value="200" min="50" max="600" style="flex:1" onchange="P.spTrv=+this.value"><span class="unit">mm/s</span></div></div>
+      <div class="field"><label>First Layer %</label><div class="rrow"><input type="range" min="10" max="100" value="30" id="rSFL" oninput="P.spFl=+this.value;document.getElementById('vSFL').textContent=this.value+'%'"><span class="rval" id="vSFL">30%</span></div></div>
+    </div>
+    <div class="sec">
+      <div class="sechd">TEMPERATURE</div>
+      <div class="field"><label>Nozzle (layer 2+)</label><div class="frow"><input type="number" id="nNz" value="220" min="150" max="300" style="flex:1" onchange="P.nz=+this.value"><span class="unit">°C</span></div></div>
+      <div class="field"><label>Nozzle (layer 1)</label><div class="frow"><input type="number" id="nNzF" value="225" min="150" max="300" style="flex:1" onchange="P.nzF=+this.value"><span class="unit">°C</span></div></div>
+      <div class="field"><label>Bed (layer 2+)</label><div class="frow"><input type="number" id="nBd" value="60" min="0" max="120" style="flex:1" onchange="P.bd=+this.value"><span class="unit">°C</span></div></div>
+      <div class="field"><label>Bed (layer 1)</label><div class="frow"><input type="number" id="nBdF" value="65" min="0" max="120" style="flex:1" onchange="P.bdF=+this.value"><span class="unit">°C</span></div></div>
+    </div>
+    <div class="sec">
+      <div class="sechd">COOLING FAN</div>
+      <div class="togrow"><span class="toglbl">Enable Fan</span><label class="tog"><input type="checkbox" id="togFan" checked onchange="P.cool=this.checked"><div class="togtrack"></div><div class="togdot"></div></label></div>
+      <div class="field" style="margin-top:6px"><label>Fan Speed</label><div class="rrow"><input type="range" min="0" max="100" value="100" id="rFan" oninput="P.fanSp=+this.value;document.getElementById('vFan').textContent=this.value+'%'"><span class="rval" id="vFan">100%</span></div></div>
+      <div class="field"><label>Fan On From Layer</label><div class="frow"><input type="number" id="nFanLay" value="3" min="1" max="20" style="flex:1" onchange="P.fanLay=+this.value"><span class="unit">layer</span></div></div>
+      <div class="field"><label>Min Layer Time</label><div class="frow"><input type="number" id="nMLT" value="8" min="0" max="60" style="flex:1" onchange="P.minLayT=+this.value"><span class="unit">sec</span></div></div>
+    </div>
+    <div class="sec">
+      <div class="sechd">RETRACTION</div>
+      <div class="togrow"><span class="toglbl">Enable Retraction</span><label class="tog"><input type="checkbox" id="togRet" checked onchange="P.retract=this.checked"><div class="togtrack"></div><div class="togdot"></div></label></div>
+      <div class="field" style="margin-top:6px"><label>Distance</label><div class="frow"><input type="number" id="nRet" value="2.5" min="0" max="10" step="0.1" style="flex:1" onchange="P.ret=+this.value"><span class="unit">mm</span></div></div>
+      <div class="field"><label>Speed</label><div class="frow"><input type="number" id="nRetSp" value="45" min="5" max="120" style="flex:1" onchange="P.retSp=+this.value"><span class="unit">mm/s</span></div></div>
+      <div class="togrow" style="margin-top:4px"><span class="toglbl">Z-Hop on Retract</span><label class="tog"><input type="checkbox" id="togZhop" onchange="P.zhop=this.checked"><div class="togtrack"></div><div class="togdot"></div></label></div>
+      <div class="field" style="margin-top:4px"><label>Z-Hop Height</label><div class="frow"><input type="number" id="nZhop" value="0.2" min="0.05" max="2" step="0.05" style="flex:1" onchange="P.zhopH=+this.value"><span class="unit">mm</span></div></div>
+    </div>
+    <div class="sec">
+      <div class="sechd">ADHESION</div>
+      <div class="field"><label>Type</label>
+        <select id="sAdh" onchange="P.adhesion=this.value">
+          <option value="skirt">Skirt</option><option value="brim">Brim</option>
+          <option value="raft">Raft</option><option value="none">None</option>
+        </select>
+      </div>
+      <div class="field"><label>Skirt Lines</label><div class="rrow"><input type="range" min="1" max="10" value="2" id="rSkL" oninput="P.skirtL=+this.value;document.getElementById('vSkL').textContent=this.value"><span class="rval" id="vSkL">2</span></div></div>
+      <div class="field"><label>Skirt Distance</label><div class="frow"><input type="number" id="nSkD" value="5" min="0" max="30" style="flex:1" onchange="P.skirtD=+this.value"><span class="unit">mm</span></div></div>
+      <div class="field"><label>Brim Width</label><div class="frow"><input type="number" id="nBrimW" value="8" min="0" max="30" style="flex:1" onchange="P.brimW=+this.value"><span class="unit">mm</span></div></div>
+    </div>
+  </div>
+
+  <!-- SUPPORT -->
+  <div id="pp1" class="lscroll" style="display:none">
+    <div class="sec">
+      <div class="sechd">SUPPORT</div>
+      <div class="togrow"><span class="toglbl">Generate Support</span><label class="tog"><input type="checkbox" id="togSupp" onchange="P.support=this.checked"><div class="togtrack"></div><div class="togdot"></div></label></div>
+      <div class="field" style="margin-top:8px"><label>Type</label><select onchange="P.suppType=this.value"><option value="normal">Normal</option><option value="tree">Tree</option></select></div>
+      <div class="field"><label>Placement</label><select onchange="P.suppPlace=this.value"><option value="everywhere">Everywhere</option><option value="touching">Build Plate Only</option></select></div>
+      <div class="field"><label>Overhang Angle</label><div class="rrow"><input type="range" min="0" max="90" value="45" id="rOvhg" oninput="P.overhang=+this.value;document.getElementById('vOvhg').textContent=this.value+'°'"><span class="rval" id="vOvhg">45°</span></div></div>
+      <div class="field"><label>Support Density</label><div class="rrow"><input type="range" min="5" max="50" value="15" id="rSDens" oninput="P.suppDens=+this.value;document.getElementById('vSDens').textContent=this.value+'%'"><span class="rval" id="vSDens">15%</span></div></div>
+      <div class="field"><label>Z Distance</label><div class="frow"><input type="number" value="0.2" min="0" max="1" step="0.05" style="flex:1" onchange="P.suppZ=+this.value"><span class="unit">mm</span></div></div>
+      <div class="field"><label>XY Distance</label><div class="frow"><input type="number" value="0.5" min="0" max="3" step="0.1" style="flex:1" onchange="P.suppXY=+this.value"><span class="unit">mm</span></div></div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div id="pp2" class="lscroll" style="display:none">
+    <div class="sec">
+      <div class="sechd">PRINT ESTIMATE</div>
+      <div class="sc">
+        <div class="sr"><span class="sk">Print Time</span><span class="sv ac" id="stTime">—</span></div>
+        <div class="sr"><span class="sk">Filament</span><span class="sv" id="stFil">—</span></div>
+        <div class="sr"><span class="sk">Weight</span><span class="sv" id="stWt">—</span></div>
+        <div class="sr"><span class="sk">Cost (₹)</span><span class="sv ok" id="stCost">—</span></div>
+      </div>
+      <div class="sc">
+        <div class="sr"><span class="sk">Total Layers</span><span class="sv ac" id="stLay">—</span></div>
+        <div class="sr"><span class="sk">Layer Height</span><span class="sv" id="stLH">—</span></div>
+        <div class="sr"><span class="sk">Infill</span><span class="sv" id="stInf">—</span></div>
+        <div class="sr"><span class="sk">Walls</span><span class="sv" id="stWalls">—</span></div>
+        <div class="sr"><span class="sk">G-Code Size</span><span class="sv" id="stGC">—</span></div>
+      </div>
+      <div class="sc">
+        <div class="sr"><span class="sk">Model Size</span><span class="sv" id="stSz">—</span></div>
+        <div class="sr"><span class="sk">Triangles</span><span class="sv" id="stTri">—</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIEWPORT -->
+<div class="vp" id="vp">
+  <div id="c3d"></div>
+  <canvas id="c2d"></canvas>
+  <div id="cgc"></div>
+  <div class="dropzone" id="dz">
+    <div class="dico">🖨</div>
+    <div class="dtitle">LOAD STL FILE</div>
+    <div class="dsub">Drag & drop or click Open STL</div>
+    <button class="btn pri" style="margin-top:10px" onclick="document.getElementById('fi').click()">📂 Browse Files</button>
+  </div>
+  <div class="hint" id="hint">🖱 Drag: orbit · Right drag: pan · Scroll: zoom<br>🔑 G=Move R=Rotate S=Scale F=Focus Del=Remove</div>
+  <div class="pbar" id="pbar"><div class="pfill" id="pfill"></div></div>
+  <div class="pmsg" id="pmsg"></div>
+  <div class="lrail" id="lrail">
+    <span class="lrtop" id="lrtop">—</span>
+    <input type="range" id="lslider" min="0" max="100" value="100" oninput="setLayer(+this.value)">
+    <span class="lrbot">1</span>
+  </div>
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="rp">
+  <div class="rpsec">
+    <div class="rphd">LAYER NAVIGATOR</div>
+    <div class="lnav">
+      <button class="nbtn" onclick="stepL(-10)">«</button>
+      <button class="nbtn" onclick="stepL(-1)">‹</button>
+      <div class="ldisp"><div class="ldn" id="ldN">—</div><div class="ldt" id="ldT">/ — layers</div></div>
+      <button class="nbtn" onclick="stepL(1)">›</button>
+      <button class="nbtn" onclick="stepL(10)">»</button>
+    </div>
+    <div class="animrow">
+      <button class="abtn" id="btnPlay" onclick="toggleAnim()">▶ Play</button>
+      <button class="abtn" onclick="stopAnim()">⏹ Stop</button>
+      <button class="abtn" onclick="stepL(1)">⏭ Step</button>
+    </div>
+    <div class="spdrow">
+      <span class="spdlbl">SPEED:</span>
+      <button class="sbtn" onclick="setSpd(.5,this)">½x</button>
+      <button class="sbtn on" onclick="setSpd(1,this)">1x</button>
+      <button class="sbtn" onclick="setSpd(2,this)">2x</button>
+      <button class="sbtn" onclick="setSpd(5,this)">5x</button>
+      <button class="sbtn" onclick="setSpd(20,this)">20x</button>
+    </div>
+  </div>
+  <div class="rpsec">
+    <div class="rphd">G-CODE PREVIEW</div>
+    <div class="gcprev" id="gcprev"></div>
+  </div>
+  <div class="rpsec" style="flex:1;overflow:hidden;display:flex;flex-direction:column;min-height:0">
+    <div class="rphd">LAYER INFO</div>
+    <div class="sc">
+      <div class="sr"><span class="sk">Z Height</span><span class="sv ac" id="liZ">—</span></div>
+      <div class="sr"><span class="sk">Paths</span><span class="sv" id="liP">—</span></div>
+      <div class="sr"><span class="sk">Path Length</span><span class="sv" id="liL">—</span></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- CTX MENU -->
+<div class="ctx" id="ctx">
+  <div class="ci" onclick="doCenter();hCtx()">⊕ Center on Bed</div>
+  <div class="ci" onclick="doFloor();hCtx()">⬇ Drop to Floor</div>
+  <div class="csep"></div>
+  <div class="ci" onclick="rotStep(90,'x');hCtx()">↻ Rotate 90° X</div>
+  <div class="ci" onclick="rotStep(90,'y');hCtx()">↻ Rotate 90° Y</div>
+  <div class="ci" onclick="rotStep(90,'z');hCtx()">↻ Rotate 90° Z</div>
+  <div class="csep"></div>
+  <div class="ci" onclick="doMirror('x');hCtx()">⇄ Mirror X</div>
+  <div class="ci" onclick="doMirror('z');hCtx()">⇅ Mirror Y</div>
+  <div class="csep"></div>
+  <div class="ci red" onclick="removeModel();hCtx()">🗑 Remove</div>
+</div>
+<div class="notif" id="notif"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// PARAMETERS
+// ═══════════════════════════════════════════════════════════
+const P={
+  lh:0.20,flh:0.24,lw:0.42,
+  ow:2,iw:2,tl:4,bl:4,
+  inf:20,infPat:'lines',iOvl:25,
+  spOw:50,spIw:80,spInf:150,spTop:40,spTrv:200,spFl:30,
+  nz:220,nzF:225,bd:60,bdF:65,
+  cool:true,fanSp:100,fanLay:3,minLayT:8,
+  retract:true,ret:2.5,retSp:45,
+  zhop:false,zhopH:0.2,
+  support:false,suppType:'normal',suppPlace:'touching',overhang:45,suppDens:15,suppZ:0.2,suppXY:0.5,
+  adhesion:'skirt',brimW:8,skirtL:2,skirtD:5,
+  accel:2000,accelT:2000,jerk:10
+};
+
+// ═══════════════════════════════════════════════════════════
+// THREE.JS STATE
+// ═══════════════════════════════════════════════════════════
+let scene,camera,renderer,animRaf;
+let modelMesh=null;        // THREE.Mesh of the STL
+let rawTris=null;          // original STL triangles [[v0,v1,v2]] each v=[x,y,z]
+let bounds=null;           // {mn,mx,size} in STL space
+let layers=[];
+let gcLines=[];
+let curLayer=0;
+let animOn=false,animSpd=1,animTimer=null,animLi=0;
+let viewMode='3d';
+let activeTool='move';
+let layerLines=[];         // THREE LineSegments for sliced layers
+let nozzleDot=null;
+
+// Camera orbit
+let orb={th:0.8,ph:1.0,r:500,tx:110,ty:30,tz:110};
+// Mouse
+let ms={dn:false,btn:0,lx:0,ly:0};
+// Drag model on bed
+let drag={on:false,plane:null,sp:null,mp:null};
+
+// ═══════════════════════════════════════════════════════════
+// INIT THREE.JS
+// ═══════════════════════════════════════════════════════════
+function initThree(){
+  const cont=document.getElementById('c3d');
+  scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x050709);
+  scene.fog=new THREE.FogExp2(0x050709,0.0005);
+
+  // Use parent vp dimensions since c3d may not have layout yet
+  const vp=document.getElementById('vp');
+  const W=Math.max(400,vp.offsetWidth||vp.clientWidth||900);
+  const H=Math.max(300,vp.offsetHeight||vp.clientHeight||600);
+  camera=new THREE.PerspectiveCamera(45,W/H,0.1,8000);
+  renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:false});
+  renderer.setSize(W,H);
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  cont.appendChild(renderer.domElement);
+
+  // ── Lighting ──
+  scene.add(new THREE.AmbientLight(0x334455,2.2));
+
+  const sun=new THREE.DirectionalLight(0xffffff,1.4);
+  sun.position.set(200,350,150);
+  sun.castShadow=true;
+  sun.shadow.camera.left=sun.shadow.camera.bottom=-300;
+  sun.shadow.camera.right=sun.shadow.camera.top=300;
+  sun.shadow.mapSize.setScalar(2048);
+  scene.add(sun);
+
+  const fill=new THREE.DirectionalLight(0x2266aa,0.6);
+  fill.position.set(-150,80,-100);
+  scene.add(fill);
+
+  const rim=new THREE.DirectionalLight(0x00d4ff,0.25);
+  rim.position.set(0,-200,200);
+  scene.add(rim);
+
+  // ── Print Bed ──
+  const bedG=new THREE.BoxGeometry(220,1,220);
+  const bedM=new THREE.MeshPhongMaterial({color:0x14202e,specular:0x0a1525,shininess:10});
+  const bed=new THREE.Mesh(bedG,bedM);
+  bed.position.set(110,-0.5,110);
+  bed.receiveShadow=true;
+  scene.add(bed);
+
+  const grid=new THREE.GridHelper(220,22,0x1a2d3a,0x1a2535);
+  grid.position.set(110,0,110);
+  scene.add(grid);
+
+  // Bed border
+  const bp=[new THREE.Vector3(0,0,0),new THREE.Vector3(220,0,0),new THREE.Vector3(220,0,220),new THREE.Vector3(0,0,220),new THREE.Vector3(0,0,0)];
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(bp),new THREE.LineBasicMaterial({color:0x00d4ff,transparent:true,opacity:0.4})));
+
+  // Build volume edges
+  const bvG=new THREE.BoxGeometry(220,250,220);
+  const bvL=new THREE.LineSegments(new THREE.EdgesGeometry(bvG),new THREE.LineBasicMaterial({color:0x1e2d3d,transparent:true,opacity:0.35}));
+  bvL.position.set(110,125,110);
+  scene.add(bvL);
+
+  // Axis arrows
+  const ax=(a,b,c)=>{const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a),new THREE.Vector3(...b)]);scene.add(new THREE.Line(g,new THREE.LineBasicMaterial({color:c,linewidth:2})));};
+  ax([0,0,0],[28,0,0],0xff4444);
+  ax([0,0,0],[0,28,0],0x44ff88);
+  ax([0,0,0],[0,0,28],0x4499ff);
+
+  // Nozzle dot
+  nozzleDot=new THREE.Mesh(new THREE.SphereGeometry(2.5,8,8),new THREE.MeshBasicMaterial({color:0xff6600,transparent:true,opacity:0.9}));
+  nozzleDot.visible=false;
+  scene.add(nozzleDot);
+
+  updateCam();
+
+  // Events
+  const cvs=renderer.domElement;
+  cvs.addEventListener('mousedown',onMD);
+  cvs.addEventListener('mousemove',onMM);
+  cvs.addEventListener('mouseup',()=>{ms.dn=false;drag.on=false;});
+  cvs.addEventListener('wheel',onWh,{passive:false});
+  cvs.addEventListener('contextmenu',e=>{e.preventDefault();if(modelMesh)sCtx(e);});
+  window.addEventListener('resize',onResize);
+  window.addEventListener('keydown',onKey);
+  document.addEventListener('mousedown',e=>{if(!e.target.closest('#ctx'))hCtx();});
+
+  (function loop(){animRaf=requestAnimationFrame(loop);renderer.render(scene,camera);})();
+}
+
+function updateCam(){
+  const{th,ph,r,tx,ty,tz}=orb;
+  camera.position.set(tx+r*Math.sin(ph)*Math.sin(th),ty+r*Math.cos(ph),tz+r*Math.sin(ph)*Math.cos(th));
+  camera.lookAt(tx,ty,tz);
+  document.getElementById('coordLbl').textContent=`cam: X${tx.toFixed(0)} Y${ty.toFixed(0)} Z${tz.toFixed(0)}`;
+}
+
+function onResize(){
+  if(!renderer) return;
+  const vp=document.getElementById('vp');
+  const W=Math.max(100,vp.offsetWidth||vp.clientWidth);
+  const H=Math.max(100,vp.offsetHeight||vp.clientHeight);
+  camera.aspect=W/H;
+  camera.updateProjectionMatrix();
+  renderer.setSize(W,H);
+}
+
+// ═══════════════════════════════════════════════════════════
+// MOUSE INTERACTION
+// ═══════════════════════════════════════════════════════════
+function onMD(e){
+  ms.dn=true;ms.btn=e.button;ms.lx=e.clientX;ms.ly=e.clientY;
+  if(e.button===0&&activeTool==='move'&&modelMesh){
+    const h=raycast(e);
+    if(h&&h.object===modelMesh){
+      const pl=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+      const sp=new THREE.Vector3();
+      mkRay(e).ray.intersectPlane(pl,sp);
+      drag={on:true,plane:pl,sp:sp.clone(),mp:modelMesh.position.clone()};
+    }
+  }
+}
+function onMM(e){
+  const dx=e.clientX-ms.lx,dy=e.clientY-ms.ly;
+  ms.lx=e.clientX;ms.ly=e.clientY;
+  if(drag.on&&ms.dn&&ms.btn===0&&modelMesh){
+    const cur=new THREE.Vector3();
+    mkRay(e).ray.intersectPlane(drag.plane,cur);
+    if(cur&&drag.sp){
+      const del=cur.clone().sub(drag.sp);
+      let nx=drag.mp.x+del.x,nz=drag.mp.z+del.z;
+      if(bounds){
+        const hx=bounds.size[0]/2*Math.abs(modelMesh.scale.x);
+        const hz=bounds.size[1]/2*Math.abs(modelMesh.scale.z);
+        nx=Math.max(hx,Math.min(220-hx,nx));
+        nz=Math.max(hz,Math.min(220-hz,nz));
+      }
+      modelMesh.position.set(nx,modelMesh.position.y,nz);
+    }
+    return;
+  }
+  if(!ms.dn) return;
+  if(ms.btn===0){
+    orb.th-=dx*0.005;
+    orb.ph=Math.max(0.04,Math.min(Math.PI-0.04,orb.ph+dy*0.005));
+  } else if(ms.btn===2){
+    const sp=orb.r*0.001;
+    const right=new THREE.Vector3();
+    right.crossVectors(new THREE.Vector3(0,1,0),camera.position.clone().sub(new THREE.Vector3(orb.tx,orb.ty,orb.tz))).normalize();
+    orb.tx+=right.x*dx*sp;orb.tz+=right.z*dx*sp;orb.ty+=dy*sp;
+  }
+  updateCam();
+}
+function onWh(e){e.preventDefault();orb.r=Math.max(15,Math.min(3000,orb.r*(1+e.deltaY*0.001)));updateCam();}
+function onKey(e){
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT') return;
+  if(e.key==='g'||e.key==='G')setTool('move');
+  if(e.key==='r'||e.key==='R')setTool('rotate');
+  if(e.key==='s'||e.key==='S')setTool('scale');
+  if(e.key==='f'||e.key==='F')focusCam();
+  if((e.key==='Delete'||e.key==='Backspace')&&modelMesh)removeModel();
+}
+
+function raycast(e){
+  if(!modelMesh) return null;
+  const rc=mkRay(e);
+  const hits=rc.intersectObject(modelMesh,true);
+  return hits.length?hits[0]:null;
+}
+function mkRay(e){
+  const r=renderer.domElement.getBoundingClientRect();
+  const rc=new THREE.Raycaster();
+  rc.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},camera);
+  return rc;
+}
+
+// ═══════════════════════════════════════════════════════════
+// STL PARSE  ← fixes both binary and ASCII
+// ═══════════════════════════════════════════════════════════
+function parseSTL(buf){
+  // Always try binary first if >= 84 bytes
+  if(buf.byteLength>=84){
+    const dv=new DataView(buf);
+    const n=dv.getUint32(80,true);
+    const expected=84+n*50;
+    // Valid binary: count matches file size
+    // Accept if triangle count makes the file roughly the right size (within 10%)
+    if(n>0 && expected<=buf.byteLength+200 && expected>buf.byteLength*0.8){
+      const tris=[];
+      for(let i=0;i<n;i++){
+        const o=84+i*50;
+        tris.push([
+          [dv.getFloat32(o+12,true),dv.getFloat32(o+16,true),dv.getFloat32(o+20,true)],
+          [dv.getFloat32(o+24,true),dv.getFloat32(o+28,true),dv.getFloat32(o+32,true)],
+          [dv.getFloat32(o+36,true),dv.getFloat32(o+40,true),dv.getFloat32(o+44,true)]
+        ]);
+      }
+      if(tris.length>0){notify('info',`Binary STL: ${tris.length.toLocaleString()} triangles`);return tris;}
+    }
+  }
+  // ASCII
+  const txt=new TextDecoder().decode(buf);
+  const re=/vertex\s+([\-\d.eE+]+)\s+([\-\d.eE+]+)\s+([\-\d.eE+]+)/gi;
+  const vs=[];let m;
+  while((m=re.exec(txt))!==null) vs.push([+m[1],+m[2],+m[3]]);
+  const tris=[];
+  for(let i=0;i+2<vs.length;i+=3) tris.push([vs[i],vs[i+1],vs[i+2]]);
+  if(tris.length>0){notify('info',`ASCII STL: ${tris.length.toLocaleString()} triangles`);return tris;}
+  return null;
+}
+
+// ═══════════════════════════════════════════════════════════
+// LOAD FILE
+// ═══════════════════════════════════════════════════════════
+function loadFile(file){
+  if(!file) return;
+  if(!file.name.toLowerCase().endsWith('.stl')){notify('err','Please load an .stl file');return;}
+  notify('info',`Loading ${file.name}…`);
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const tris=parseSTL(ev.target.result);
+      if(!tris||!tris.length){notify('err','Could not parse STL — empty or corrupt');return;}
+      rawTris=tris;
+      buildModelMesh(tris,file.name.replace(/\.stl$/i,''));
+    }catch(err){notify('err','Error: '+err.message);console.error(err);}
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// ═══════════════════════════════════════════════════════════
+// BUILD 3D MESH FROM STL TRIANGLES
+// STL coordinate system: X=right, Y=depth, Z=up (height)
+// Three.js coordinate system: X=right, Y=up, Z=toward viewer
+// Mapping: STL(x,y,z) → Three(x, z, y)
+//          So: Three.X = STL.X
+//              Three.Y = STL.Z  (STL height becomes Three Y)
+//              Three.Z = STL.Y  (STL depth becomes Three Z)
+// ═══════════════════════════════════════════════════════════
+function buildModelMesh(tris,name){
+  // ── compute bounds in STL space ──
+  let mn=[Infinity,Infinity,Infinity],mx=[-Infinity,-Infinity,-Infinity];
+  for(const t of tris) for(const v of t){
+    mn[0]=Math.min(mn[0],v[0]);mx[0]=Math.max(mx[0],v[0]);
+    mn[1]=Math.min(mn[1],v[1]);mx[1]=Math.max(mx[1],v[1]);
+    mn[2]=Math.min(mn[2],v[2]);mx[2]=Math.max(mx[2],v[2]);
+  }
+  bounds={
+    mn,mx,
+    size:[mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]],
+    center:[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2]
+  };
+  const sz=bounds.size;
+
+  // ── remove old mesh ──
+  if(modelMesh){scene.remove(modelMesh);modelMesh.geometry.dispose();modelMesh.material.dispose();modelMesh=null;}
+  clearLayerViz();
+
+  // ── build geometry ──
+  // Convert STL coords to Three coords: [sx,sy,sz] → [sx, sz, sy]
+  const pos=new Float32Array(tris.length*9);
+  for(let i=0;i<tris.length;i++){
+    const t=tris[i];const o=i*9;
+    for(let j=0;j<3;j++){
+      const v=t[j];
+      pos[o+j*3+0]=v[0];   // Three.X = STL.X
+      pos[o+j*3+1]=v[2];   // Three.Y = STL.Z (height)
+      pos[o+j*3+2]=v[1];   // Three.Z = STL.Y (depth)
+    }
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  geo.computeVertexNormals();
+
+  const mat=new THREE.MeshPhongMaterial({
+    color:new THREE.Color(0x1a9fd4),
+    emissive:new THREE.Color(0x051520),
+    specular:new THREE.Color(0x88ddff),
+    shininess:80,
+    side:THREE.DoubleSide
+  });
+  modelMesh=new THREE.Mesh(geo,mat);
+  modelMesh.castShadow=true;
+  modelMesh.receiveShadow=true;
+  scene.add(modelMesh);
+
+  // ── position: center X/Z on bed, floor Y at 0 ──
+  // In Three space: center of model in X and Z should be at 110,110
+  // Bottom of model (min Three.Y = STL.Z min = mn[2]) should be at Y=0
+  const threeMinY=mn[2];  // STL.Z min = Three.Y min (before positioning)
+  const threeCenterX=(mn[0]+mx[0])/2;
+  const threeCenterZ=(mn[1]+mx[1])/2;
+  modelMesh.position.set(110-threeCenterX, -threeMinY, 110-threeCenterZ);
+
+  // ── focus camera ──
+  const maxDim=Math.max(sz[0],sz[1],sz[2]);
+  orb.r=maxDim*3.2;
+  orb.tx=110;orb.ty=sz[2]/2;orb.tz=110;
+  orb.th=0.8;orb.ph=1.0;
+  updateCam();
+
+  // ── UI updates ──
+  document.getElementById('dz').classList.add('hidden');
+  document.getElementById('btnSlice').disabled=false;
+  document.getElementById('stTri').textContent=tris.length.toLocaleString();
+  document.getElementById('stSz').textContent=`${sz[0].toFixed(1)}×${sz[1].toFixed(1)}×${sz[2].toFixed(1)}mm`;
+  setStatus('ok',`${name} — ${tris.length.toLocaleString()} triangles`);
+  notify('ok',`Model loaded: ${sz[0].toFixed(0)}×${sz[1].toFixed(0)}×${sz[2].toFixed(0)}mm`);
+
+  layers=[];gcLines=[];
+}
+
+// ═══════════════════════════════════════════════════════════
+// TRANSFORMS
+// ═══════════════════════════════════════════════════════════
+function doCenter(){
+  if(!modelMesh) return;
+  modelMesh.position.x=110;
+  modelMesh.position.z=110;
+  notify('info','Centered on bed');
+}
+function doFloor(){
+  if(!modelMesh||!bounds) return;
+  // Find actual minimum Y in world space
+  const arr=modelMesh.geometry.attributes.position.array;
+  let minY=Infinity;
+  for(let i=1;i<arr.length;i+=3){
+    const wy=arr[i]*modelMesh.scale.y+modelMesh.position.y;
+    minY=Math.min(minY,wy);
+  }
+  modelMesh.position.y-=minY;
+  notify('info','Dropped to floor');
+}
+function doReset(){
+  if(!modelMesh||!bounds) return;
+  modelMesh.rotation.set(0,0,0);
+  modelMesh.scale.set(1,1,1);
+  const threeMinY=bounds.mn[2];
+  const cx=(bounds.mn[0]+bounds.mx[0])/2;
+  const cz=(bounds.mn[1]+bounds.mx[1])/2;
+  modelMesh.position.set(110-cx,-threeMinY,110-cz);
+  notify('info','Transform reset');
+}
+function doMirror(axis){
+  if(!modelMesh) return;
+  modelMesh.scale[axis]*=-1;
+  notify('info',`Mirrored ${axis.toUpperCase()}`);
+}
+function rotStep(deg,axis){
+  if(!modelMesh) return;
+  modelMesh.rotation[axis]+=deg*Math.PI/180;
+  doFloor();
+  notify('info',`Rotated ${deg}° on ${axis.toUpperCase()}`);
+}
+function removeModel(){
+  if(modelMesh){scene.remove(modelMesh);modelMesh.geometry.dispose();modelMesh.material.dispose();modelMesh=null;}
+  clearLayerViz();
+  rawTris=null;bounds=null;layers=[];gcLines=[];
+  document.getElementById('dz').classList.remove('hidden');
+  document.getElementById('btnSlice').disabled=true;
+  document.getElementById('btnExport').disabled=true;
+  document.getElementById('lrail').style.display='none';
+  setStatus(null,'No file loaded');
+  notify('info','Model removed');
+}
+function focusCam(){
+  if(!modelMesh||!bounds) return;
+  const sz=bounds.size;
+  orb.r=Math.max(sz[0],sz[1],sz[2])*3.2;
+  orb.tx=modelMesh.position.x;orb.ty=sz[2]/2;orb.tz=modelMesh.position.z;
+  updateCam();
+}
+function setTool(t){
+  activeTool=t;
+  ['move','rotate','scale'].forEach(n=>document.getElementById('tb'+n.charAt(0).toUpperCase()+n.slice(1)).classList.remove('on'));
+  document.getElementById('tb'+t.charAt(0).toUpperCase()+t.slice(1)).classList.add('on');
+}
+function setCam(v){
+  if(v==='front'){orb.th=0;orb.ph=Math.PI/2;}
+  else if(v==='top'){orb.th=0;orb.ph=0.02;}
+  else if(v==='iso'){orb.th=0.8;orb.ph=1.0;}
+  else if(v==='side'){orb.th=Math.PI/2;orb.ph=Math.PI/2;}
+  updateCam();
+}
+
+// ═══════════════════════════════════════════════════════════
+// SLICING ENGINE
+// Coordinate note: rawTris are in STL space: [X,Y,Z] where Z=height
+// We apply the modelMesh transform to get world-space tris in STL-equivalent coords
+// Then slice at each Z level
+// ═══════════════════════════════════════════════════════════
+async function doSlice(){
+  if(!rawTris||!modelMesh){notify('warn','Load an STL first');return;}
+  showP(true,'Preparing…',2);
+  await sl(30);
+  layers=[];gcLines=[];
+  clearLayerViz();
+
+  // ── Get world-space triangles in slicer coordinate system ──
+  // STL space: X,Y=bed, Z=height
+  // Three space after our mapping: X=STL.X, Y=STL.Z(height), Z=STL.Y
+  // We need slicer space: [bedX, bedY, height] = [Three.X, Three.Z, Three.Y]
+  modelMesh.updateMatrixWorld(true);
+  const M=modelMesh.matrixWorld;
+
+  // For each raw STL vertex [sx,sy,sz]:
+  //   → Three local coords: (sx, sz, sy)  [our mapping in buildModelMesh]
+  //   → apply M (world matrix with position/rotation/scale)
+  //   → get world Three coords (wx, wy, wz)
+  //   → slicer coords: bedX=wx, bedY=wz, height=wy
+  const wTris=rawTris.map(tri=>tri.map(v=>{
+    const wv=new THREE.Vector3(v[0],v[2],v[1]).applyMatrix4(M);
+    return[wv.x, wv.z, wv.y]; // [bedX, bedY, height]
+  }));
+
+  // Bounds in slicer space
+  let minH=Infinity,maxH=-Infinity;
+  for(const t of wTris) for(const v of t){minH=Math.min(minH,v[2]);maxH=Math.max(maxH,v[2]);}
+
+  const lh=P.lh;
+  const nL=Math.max(1,Math.ceil((maxH-minH)/lh));
+  document.getElementById('lslider').max=nL-1;
+  document.getElementById('lslider').value=nL-1;
+  document.getElementById('lrtop').textContent=nL;
+
+  showP(true,`Slicing ${nL} layers…`,5);
+  await sl(10);
+
+  for(let li=0;li<nL;li++){
+    const zMid=minH+(li+0.5)*lh;
+    const zTop=minH+(li+1)*lh;
+    const isBot=li<P.bl;
+    const isTop=li>=(nL-P.tl);
+    const isSolid=isBot||isTop;
+
+    // Intersect triangles at zMid
+    const rawSegs=intersect(wTris,zMid);
+
+    // Stitch into loops
+    const loops=stitch(rawSegs,0.08);
+
+    const paths=[];
+
+    // Outer wall perimeters
+    for(const loop of loops){
+      for(let i=0;i<loop.length-1;i++) paths.push([loop[i],loop[i+1],'outer']);
+    }
+
+    // Inner walls
+    for(let w=1;w<=P.iw;w++){
+      for(const loop of loops){
+        const inner=insetPoly(loop,P.lw*w);
+        if(inner&&inner.length>2){
+          for(let i=0;i<inner.length-1;i++) paths.push([inner[i],inner[i+1],'inner']);
+        }
+      }
+    }
+
+    // Infill
+    if(isSolid){
+      const segs=clipInfill(loops,P.lw*0.98,(li%2===0)?0:Math.PI/2);
+      for(const s of segs) paths.push([s[0],s[1],isBot?'bottom':'top']);
+    } else if(P.inf>0){
+      const step=P.lw/(P.inf/100);
+      const segs=clipInfill(loops,step,(li%2===0)?0:Math.PI/2);
+      for(const s of segs) paths.push([s[0],s[1],'infill']);
+    }
+
+    layers.push({z:zTop,paths,li});
+
+    if(li%Math.max(1,Math.floor(nL/50))===0){
+      showP(true,`Slicing layer ${li+1}/${nL}…`,5+Math.round(li/nL*62));
+      await sl(0);
+    }
+  }
+
+  showP(true,'Generating G-Code…',68);await sl(20);
+  genGcode(nL,lh,minH);
+
+  showP(true,'Building visualization…',90);await sl(20);
+  buildViz(nL-1);
+  compStats(nL,lh);
+
+  showP(false,'',100);
+  curLayer=nL-1;
+  document.getElementById('btnExport').disabled=false;
+  document.getElementById('lrail').style.display='flex';
+  document.getElementById('lslider').value=nL-1;
+  updLayerUI();
+  gcRight();
+  setPTab(2);
+  notify('ok',`Done — ${nL} layers`);
+}
+
+// ── Plane-triangle intersection at height z (slicer Z axis is index [2]) ──
+function intersect(tris,z){
+  const segs=[];
+  for(const t of tris){
+    const pts=[];
+    for(let i=0;i<3;i++){
+      const a=t[i],b=t[(i+1)%3];
+      const az=a[2],bz=b[2];
+      if((az-z)*(bz-z)<0){ // exactly one side above, one below
+        const f=(z-az)/(bz-az);
+        pts.push([a[0]+f*(b[0]-a[0]), a[1]+f*(b[1]-a[1])]);
+      } else if(Math.abs(az-z)<1e-7){
+        pts.push([a[0],a[1]]);
+      }
+    }
+    // Deduplicate points
+    const uniq=[];
+    for(const p of pts){
+      if(!uniq.some(u=>Math.abs(u[0]-p[0])<1e-7&&Math.abs(u[1]-p[1])<1e-7)) uniq.push(p);
+    }
+    if(uniq.length===2) segs.push(uniq);
+  }
+  return segs;
+}
+
+// ── Stitch raw segments into closed loops ──
+function stitch(segs,tol){
+  if(!segs.length) return[];
+  const tol2=tol*tol;
+  const used=new Uint8Array(segs.length);
+  const loops=[];
+  const d2=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2;
+
+  for(let si=0;si<segs.length;si++){
+    if(used[si]) continue;
+    used[si]=1;
+    const loop=[...segs[si]];
+    let grew=true;
+    while(grew){
+      grew=false;
+      const tail=loop[loop.length-1];
+      const head=loop[0];
+      for(let i=0;i<segs.length;i++){
+        if(used[i]) continue;
+        const[a,b]=segs[i];
+        if(d2(tail,a)<tol2){loop.push(b);used[i]=1;grew=true;break;}
+        if(d2(tail,b)<tol2){loop.push(a);used[i]=1;grew=true;break;}
+        if(d2(head,b)<tol2){loop.unshift(a);used[i]=1;grew=true;break;}
+        if(d2(head,a)<tol2){loop.unshift(b);used[i]=1;grew=true;break;}
+      }
+    }
+    if(loop.length>=3){
+      if(d2(loop[0],loop[loop.length-1])>tol2) loop.push([...loop[0]]);
+      loops.push(loop);
+    }
+  }
+  return loops;
+}
+
+// ── Inset a polygon by distance (perpendicular to each edge, inward) ──
+function insetPoly(loop,dist){
+  if(!loop||loop.length<3) return[];
+  const n=loop.length-1;// last point == first (closed)
+  const out=[];
+  for(let i=0;i<n;i++){
+    const cur=loop[i];
+    const next=loop[(i+1)%n];
+    const prev=loop[(i+n-1)%n];
+    // normal of edge prev→cur
+    const e1x=cur[0]-prev[0],e1y=cur[1]-prev[1];
+    const l1=Math.sqrt(e1x*e1x+e1y*e1y)||1;
+    const n1x=-e1y/l1,n1y=e1x/l1;
+    // normal of edge cur→next
+    const e2x=next[0]-cur[0],e2y=next[1]-cur[1];
+    const l2=Math.sqrt(e2x*e2x+e2y*e2y)||1;
+    const n2x=-e2y/l2,n2y=e2x/l2;
+    // bisector
+    const bx=(n1x+n2x),by=(n1y+n2y);
+    const bl=Math.sqrt(bx*bx+by*by)||1;
+    const scale=dist/Math.max(0.3,(n1x*bx+n1y*by)/bl);
+    out.push([cur[0]+bx/bl*scale,cur[1]+by/bl*scale]);
+  }
+  if(out.length) out.push([...out[0]]);
+  return out;
+}
+
+// ── Generate infill lines clipped to loops ──
+function clipInfill(loops,spacing,angle){
+  if(!loops.length||spacing<0.001) return[];
+  // Bounding box
+  let mnX=Infinity,mxX=-Infinity,mnY=Infinity,mxY=-Infinity;
+  for(const loop of loops) for(const p of loop){
+    mnX=Math.min(mnX,p[0]);mxX=Math.max(mxX,p[0]);
+    mnY=Math.min(mnY,p[1]);mxY=Math.max(mxY,p[1]);
+  }
+  const cx=(mnX+mxX)/2,cy=(mnY+mxY)/2;
+  const span=Math.sqrt((mxX-mnX)**2+(mxY-mnY)**2)+4;
+  const cos=Math.cos(angle),sin=Math.sin(angle);
+  const segs=[];
+  const nLines=Math.ceil(span/spacing)+2;
+  for(let i=0;i<nLines;i++){
+    const t=-span/2+i*spacing;
+    const ax=cx+cos*t-sin*(-span),ay=cy+sin*t+cos*(-span);
+    const bx=cx+cos*t-sin*(span), by=cy+sin*t+cos*(span);
+    const hits=[];
+    for(const loop of loops){
+      for(let j=0;j<loop.length-1;j++){
+        const cx2=loop[j][0],cy2=loop[j][1];
+        const dx2=loop[j+1][0]-cx2,dy2=loop[j+1][1]-cy2;
+        const ldx=bx-ax,ldy=by-ay;
+        const denom=ldx*dy2-ldy*dx2;
+        if(Math.abs(denom)<1e-12) continue;
+        const tt=((cx2-ax)*dy2-(cy2-ay)*dx2)/denom;
+        const uu=((cx2-ax)*ldy-(cy2-ay)*ldx)/denom;
+        if(tt>=0&&tt<=1&&uu>=0&&uu<=1) hits.push(tt);
+      }
+    }
+    hits.sort((a,b)=>a-b);
+    for(let j=0;j<hits.length-1;j+=2){
+      const p1=[ax+(bx-ax)*hits[j],ay+(by-ay)*hits[j]];
+      const p2=[ax+(bx-ax)*hits[j+1],ay+(by-ay)*hits[j+1]];
+      const d=Math.sqrt((p2[0]-p1[0])**2+(p2[1]-p1[1])**2);
+      if(d>0.05) segs.push([p1,p2]);
+    }
+  }
+  return segs;
+}
+
+// ═══════════════════════════════════════════════════════════
+// LAYER VISUALIZATION
+// ═══════════════════════════════════════════════════════════
+function clearLayerViz(){
+  for(const m of layerLines){scene.remove(m);m.geometry.dispose();m.material.dispose();}
+  layerLines=[];
+  if(modelMesh){modelMesh.material.transparent=false;modelMesh.material.opacity=1;modelMesh.material.color.set(0x00aacc);}
+  if(nozzleDot) nozzleDot.visible=false;
+}
+
+function buildViz(upTo){
+  clearLayerViz();
+  if(!layers.length) return;
+  // Ghost model
+  if(modelMesh){modelMesh.material.transparent=true;modelMesh.material.opacity=0.10;modelMesh.material.color.set(0x1e3040);}
+  const total=layers.length;
+  for(let li=0;li<=Math.min(upTo,total-1);li++){
+    const layer=layers[li];
+    if(!layer.paths.length) continue;
+    const t=li/total;
+    const col=new THREE.Color().lerpColors(new THREE.Color(0x00d4ff),new THREE.Color(0xff6600),t);
+    const pts=[];
+    for(const seg of layer.paths){
+      // seg[0] and seg[1] are [bedX,bedY] in slicer space
+      // In Three: Three.X=bedX, Three.Z=bedY, Three.Y=height
+      pts.push(new THREE.Vector3(seg[0][0],layer.z,seg[0][1]));
+      pts.push(new THREE.Vector3(seg[1][0],layer.z,seg[1][1]));
+    }
+    const g=new THREE.BufferGeometry().setFromPoints(pts);
+    const m=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:col}));
+    scene.add(m);
+    layerLines.push(m);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// 2D LAYER VIEW
+// ═══════════════════════════════════════════════════════════
+function render2D(li){
+  const cvs=document.getElementById('c2d');
+  const vp=document.getElementById('vp');
+  cvs.width=vp.clientWidth;cvs.height=vp.clientHeight;
+  const ctx=cvs.getContext('2d');
+  const W=cvs.width,H=cvs.height;
+  ctx.fillStyle='#050709';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(28,36,51,.6)';ctx.lineWidth=1;
+  for(let x=0;x<W;x+=30){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=30){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  if(!layers[li]) return;
+  let mnX=Infinity,mxX=-Infinity,mnY=Infinity,mxY=-Infinity;
+  for(const l of layers) for(const s of l.paths) for(const p of s){
+    mnX=Math.min(mnX,p[0]);mxX=Math.max(mxX,p[0]);mnY=Math.min(mnY,p[1]);mxY=Math.max(mxY,p[1]);
+  }
+  const span=Math.max(mxX-mnX,mxY-mnY)||100;
+  const sc=Math.min(W,H)*0.85/span;
+  const ox=W/2-(mnX+mxX)/2*sc,oy=H/2-(mnY+mxY)/2*sc;
+  const px=x=>ox+x*sc,py=y=>oy+y*sc;
+  // prev layers
+  for(let i=Math.max(0,li-6);i<li;i++){
+    const a=0.03+0.07*(i-Math.max(0,li-6))/6;
+    ctx.strokeStyle=`rgba(0,140,180,${a})`;ctx.lineWidth=0.7;
+    for(const s of layers[i].paths){ctx.beginPath();ctx.moveTo(px(s[0][0]),py(s[0][1]));ctx.lineTo(px(s[1][0]),py(s[1][1]));ctx.stroke();}
+  }
+  const cols={outer:'rgba(0,212,255,.95)',inner:'rgba(0,160,200,.85)',infill:'rgba(0,255,136,.4)',top:'rgba(255,200,50,.8)',bottom:'rgba(255,130,30,.8)'};
+  for(const s of layers[li].paths){
+    const t=s[2]||'outer';
+    ctx.strokeStyle=cols[t]||cols.outer;
+    ctx.lineWidth=t==='outer'?1.8:t==='inner'?1.2:0.8;
+    ctx.beginPath();ctx.moveTo(px(s[0][0]),py(s[0][1]));ctx.lineTo(px(s[1][0]),py(s[1][1]));ctx.stroke();
+  }
+  ctx.fillStyle='rgba(0,212,255,.9)';ctx.font='bold 11px "Share Tech Mono"';
+  ctx.fillText(`Z:${layers[li].z.toFixed(3)}mm  Layer ${li+1}/${layers.length}  Paths:${layers[li].paths.length}`,12,18);
+}
+
+// ═══════════════════════════════════════════════════════════
+// G-CODE GENERATION — absolute E, M82, fan, Z-hop, retract
+// ═══════════════════════════════════════════════════════════
+function genGcode(nL,lh,minH){
+  gcLines=[];
+  const add=s=>gcLines.push(s);
+  const mat=document.getElementById('sMat').value;
+  const dens={pla:1.24,'pla+':1.24,petg:1.27,abs:1.05,asa:1.07,tpu:1.2};
+  const d=dens[mat]||1.24;
+  const now=new Date();
+  const ts=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} at ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+
+  add('; HEADER_BLOCK_START');
+  add(`; generated by NeoSlicer Pro 1.0 on ${ts}`);
+  add(`; total layer number: ${nL}`);
+  add(`; filament_density: ${d}`);
+  add(`; filament_diameter: 1.75`);
+  add(`; max_z_height: ${(minH+nL*lh).toFixed(2)}`);
+  add(`; layer_height: ${lh}`);
+  add(`; infill_density: ${P.inf}`);
+  add(`; material: ${mat.toUpperCase()}`);
+  add('; HEADER_BLOCK_END');
+  add('');
+  add('; external perimeters extrusion width = 0.42mm');
+  add('; perimeters extrusion width = 0.45mm');
+  add('; infill extrusion width = 0.45mm');
+  add('; solid infill extrusion width = 0.42mm');
+  add('; top infill extrusion width = 0.42mm');
+  add('; support material extrusion width = 0.40mm');
+  add('; first layer extrusion width = 0.50mm');
+  add('');
+  add('; EXECUTABLE_BLOCK_START');
+  add(`M201 X${P.accel} Y${P.accel} Z800 E2000`);
+  add('M203 X300 Y300 Z8 E100');
+  add(`M204 P${P.accel} R${P.accel} T${P.accelT}`);
+  add(`M205 X${P.jerk}.00 Y${P.jerk}.00 Z2.00 E5.00 ; jerk limits`);
+  add(';TYPE:Custom');
+  add('G90 ; absolute XYZ');
+  add('M82 ; absolute E — accumulates whole print, NEVER reset');
+  add(`M104 S${P.nzF} ; set nozzle temp`);
+  add(`M140 S${P.bdF} ; set bed temp`);
+  add(`M190 S${P.bdF} ; wait bed`);
+  add(`M109 S${P.nzF} ; wait nozzle`);
+  add('G28 ; home');
+  add('G1 Z0.28 F1200');
+  add('G92 E0');
+  add('G1 Y3 F1800');
+  add('G1 X60 E25 F500 ; purge');
+  add('G92 E0');
+  add('G1 E-2 F500');
+  add('G1 X70 F4000');
+  add('G92 E0 ; E=0 reference point — no G92 E0 after this');
+  add('G21 ; mm');
+  add('M82 ; confirm absolute E');
+  add('; filament start gcode');
+  add('M106 S0 ; fan off during layer 1');
+
+  // Extrusion: E per mm of XY travel
+  // Volume extruded = lineWidth × layerHeight × distance
+  // Filament volume = π*(d/2)² × E
+  // So E per mm = (lw × lh) / (π × (1.75/2)²)
+  const filA=Math.PI*(1.75/2)**2;
+  const ePmm=(P.lw*lh)/filA;
+  const retD=P.retract?P.ret:0;
+  const retF=P.retSp*60;
+  const trvF=P.spTrv*60;
+
+  let E=0;
+  let retracted=false;
+  let fanOn=false;
+  let curF=-1;
+
+  for(let li=0;li<nL;li++){
+    const layer=layers[li];
+    const z=layer.z;
+    const zS=z.toFixed(3);
+    const isFirst=li===0;
+
+    add('');
+    add(';LAYER_CHANGE');
+    add(`;Z:${z.toFixed(2)}`);
+    add(`;HEIGHT:${lh}`);
+    add(`; BEFORE_LAYER_CHANGE ${li} @ ${z.toFixed(2)}mm`);
+
+    // Retract before Z move
+    if(li>0&&retD>0&&!retracted){
+      E-=retD;
+      add(`G1 E${E.toFixed(5)} F${retF} ; retract`);
+      retracted=true;
+    }
+
+    add(`; AFTER_LAYER_CHANGE ${li} @ ${z.toFixed(2)}mm`);
+    add(';_SET_FAN_SPEED_CHANGING_LAYER');
+
+    // Z move
+    add(`G1 Z${zS} F1200`);
+
+    // Accelerations
+    if(isFirst) add('M204 S500');
+    else if(li===1) add(`M204 S${P.accel}`);
+
+    // Temperature transitions
+    if(li===1){
+      if(P.nz!==P.nzF) add(`M104 S${P.nz} ; switch to print temp`);
+      if(P.bd!==P.bdF) add(`M140 S${P.bd} ; switch bed to print temp`);
+    }
+
+    // Cooling fan logic
+    if(isFirst){
+      if(fanOn){add('M106 S0');fanOn=false;}
+    } else if(P.cool&&(li+1)>=P.fanLay&&!fanOn){
+      const sv=Math.round(P.fanSp/100*255);
+      add(`M106 S${sv} ; cooling fan on ${P.fanSp}% from layer ${li+1}`);
+      fanOn=true;
+    } else if(!P.cool&&fanOn){
+      add('M106 S0 ; fan off');fanOn=false;
+    }
+
+    const paths=layer.paths;
+    if(!paths.length) continue;
+
+    add(`; printing object model.stl id:0 copy 0`);
+
+    // Group paths by type, preserving order
+    const groups=[];
+    let curT=null;
+    for(const seg of paths){
+      const t=seg[2]||'outer';
+      if(t!==curT){groups.push({type:t,segs:[]});curT=t;}
+      groups[groups.length-1].segs.push(seg);
+    }
+
+    const spd=t=>{
+      const base={outer:P.spOw,inner:P.spIw,infill:P.spInf,top:P.spTop,bottom:P.spTop}[t]||P.spOw;
+      return isFirst?Math.max(5,Math.round(base*P.spFl/100)):base;
+    };
+    const tlbl=t=>({outer:'External perimeter',inner:'Perimeter',infill:'Infill',top:'Top solid infill',bottom:'Bottom solid infill'}[t]||t);
+    const twid=t=>t==='outer'?'0.42':t==='support'?'0.40':'0.45';
+
+    let prevEnd=null;
+
+    for(const grp of groups){
+      if(!grp.segs.length) continue;
+      add(`;TYPE:${tlbl(grp.type)}`);
+      add(`;WIDTH:${twid(grp.type)}`);
+      const tf=spd(grp.type)*60;
+
+      for(const seg of grp.segs){
+        const ax=seg[0][0],ay=seg[0][1];
+        const bx=seg[1][0],by=seg[1][1];
+
+        // Need travel if there's a gap > half a line width
+        const gap=prevEnd?Math.sqrt((ax-prevEnd[0])**2+(ay-prevEnd[1])**2):999;
+        if(gap>P.lw*0.5){
+          // ── RETRACT ──
+          if(retD>0&&!retracted){
+            E-=retD;
+            add(`G1 E${E.toFixed(5)} F${retF} ; retract`);
+            retracted=true;
+          }
+          // ── Z-HOP UP ──
+          if(P.zhop&&retracted){
+            add(`G1 Z${(z+P.zhopH).toFixed(3)} F1200 ; z-hop`);
+          }
+          // ── TRAVEL — no E field ──
+          add(`G1 X${ax.toFixed(3)} Y${ay.toFixed(3)} F${trvF}`);
+          // ── Z-HOP DOWN ──
+          if(P.zhop&&retracted){
+            add(`G1 Z${zS} F1200`);
+          }
+          // ── UNRETRACT ──
+          if(retD>0&&retracted){
+            E+=retD;
+            add(`G1 E${E.toFixed(5)} F${retF} ; unretract`);
+            retracted=false;
+          }
+          // ── SET SPEED ──
+          add(`G1 F${tf}`);
+          curF=tf;
+        } else if(tf!==curF){
+          add(`G1 F${tf}`);
+          curF=tf;
+        }
+
+        // ── PRINT MOVE — E increases continuously ──
+        const dist=Math.sqrt((bx-ax)**2+(by-ay)**2);
+        if(dist<0.001) continue;
+        E+=dist*ePmm;
+        add(`G1 X${bx.toFixed(3)} Y${by.toFixed(3)} E${E.toFixed(5)}`);
+        prevEnd=[bx,by];
+      }
+    }
+  }
+
+  // End
+  add('');add('; END_OF_PRINT');
+  if(retD>0&&!retracted){E-=retD;add(`G1 E${E.toFixed(5)} F${retF} ; final retract`);}
+  const endZ=Math.min(250,(layers[layers.length-1]?.z||0)+10);
+  add(`G1 Z${endZ.toFixed(2)} F1200`);
+  add('G1 X110 Y200 F6000 ; present print');
+  add('M104 S0');add('M140 S0');add('M106 S0');add('M84');
+  add(`; Total E extruded: ${E.toFixed(2)}mm`);
+}
+
+// ═══════════════════════════════════════════════════════════
+// STATS
+// ═══════════════════════════════════════════════════════════
+function compStats(nL,lh){
+  const mat=document.getElementById('sMat').value;
+  const dens={pla:1.24,'pla+':1.24,petg:1.27,abs:1.05,asa:1.07,tpu:1.2};
+  const d=dens[mat]||1.24;
+  const filA=Math.PI*(1.75/2)**2;
+  const ePmm=(P.lw*lh)/filA;
+  let total=0;
+  for(const l of layers) for(const s of l.paths){
+    const dx=s[1][0]-s[0][0],dy=s[1][1]-s[0][1];
+    total+=Math.sqrt(dx*dx+dy*dy);
+  }
+  const filMM=total*ePmm;
+  const filM=(filMM/1000).toFixed(2);
+  const wg=(filMM*filA*d/1000).toFixed(1);
+  const cost=((+wg/1000)*1500).toFixed(1);
+  const avgSp=(P.spOw+P.spInf)/2;
+  const sec=total/avgSp;
+  const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=Math.floor(sec%60);
+  const ts=h>0?`${h}h ${m}m`:m>0?`${m}m ${s}s`:`${s}s`;
+  const gcKB=(gcLines.join('\n').length/1024).toFixed(0);
+  document.getElementById('stTime').textContent=ts;
+  document.getElementById('stFil').textContent=`${filM}m`;
+  document.getElementById('stWt').textContent=`${wg}g`;
+  document.getElementById('stCost').textContent=`₹${cost}`;
+  document.getElementById('stLay').textContent=nL;
+  document.getElementById('stLH').textContent=`${lh}mm`;
+  document.getElementById('stInf').textContent=`${P.inf}% ${P.infPat}`;
+  document.getElementById('stWalls').textContent=`${P.ow}+${P.iw}`;
+  document.getElementById('stGC').textContent=`${gcKB}KB`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// EXPORT
+// ═══════════════════════════════════════════════════════════
+function exportGcode(){
+  if(!gcLines.length){notify('warn','Slice first');return;}
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([gcLines.join('\n')],{type:'text/plain'}));
+  a.download='NeoSlicer_output.gcode';
+  a.click();
+  notify('ok','G-code exported!');
+}
+
+// ═══════════════════════════════════════════════════════════
+// LAYER NAVIGATION
+// ═══════════════════════════════════════════════════════════
+function setLayer(idx){
+  curLayer=Math.max(0,Math.min((layers.length-1)||0,+idx));
+  document.getElementById('lslider').value=curLayer;
+  updLayerUI();
+  if(viewMode==='layer') render2D(curLayer);
+  else if(viewMode==='3d') buildViz(curLayer);
+  if(layers[curLayer]&&nozzleDot){
+    const s=layers[curLayer].paths;
+    if(s.length){nozzleDot.position.set(s[0][0][0],layers[curLayer].z+2,s[0][0][1]);nozzleDot.visible=true;}
+  }
+}
+function stepL(d){setLayer(curLayer+d);}
+function updLayerUI(){
+  document.getElementById('ldN').textContent=layers.length?curLayer+1:'—';
+  document.getElementById('ldT').textContent=`/ ${layers.length} layers`;
+  document.getElementById('lrtop').textContent=layers.length||'—';
+  if(layers[curLayer]){
+    const l=layers[curLayer];
+    document.getElementById('liZ').textContent=l.z.toFixed(3)+'mm';
+    document.getElementById('liP').textContent=l.paths.length;
+    let len=0;for(const s of l.paths){const dx=s[1][0]-s[0][0],dy=s[1][1]-s[0][1];len+=Math.sqrt(dx*dx+dy*dy);}
+    document.getElementById('liL').textContent=len.toFixed(1)+'mm';
+  }
+}
+
+function toggleAnim(){
+  if(!layers.length) return;
+  animOn=!animOn;
+  const b=document.getElementById('btnPlay');
+  b.textContent=animOn?'⏸ Pause':'▶ Play';
+  b.classList.toggle('on',animOn);
+  if(animOn){animLi=0;runAnim();}
+}
+function stopAnim(){
+  animOn=false;clearTimeout(animTimer);
+  const b=document.getElementById('btnPlay');b.textContent='▶ Play';b.classList.remove('on');animLi=0;
+}
+function runAnim(){
+  if(!animOn) return;
+  setLayer(animLi++);
+  if(animLi>=layers.length){stopAnim();return;}
+  animTimer=setTimeout(runAnim,Math.max(1,60/animSpd));
+}
+function setSpd(s,btn){
+  animSpd=s;
+  document.querySelectorAll('.sbtn').forEach(b=>b.classList.remove('on'));
+  if(btn) btn.classList.add('on');
+}
+
+// ═══════════════════════════════════════════════════════════
+// G-CODE VIEW
+// ═══════════════════════════════════════════════════════════
+function colorGc(l){
+  const e=l.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  if(/^;LAYER_CHANGE|^; BEFORE_LAYER|^; AFTER_LAYER/.test(e)) return `<span class="gc-ly">${e}</span>`;
+  if(e.startsWith(';')) return `<span class="gc-cm">${e}</span>`;
+  if(/^M1[04]\d/.test(e)) return `<span class="gc-tp">${e}</span>`;
+  if(/^G1.*\bE/.test(e)) return `<span class="gc-ex">${e}</span>`;
+  if(/^G[01]/.test(e)) return `<span class="gc-mv">${e}</span>`;
+  if(/^[GM]\d/.test(e)) return `<span class="gc-cd">${e}</span>`;
+  return `<span style="color:var(--tx2)">${e}</span>`;
+}
+function renderGcView(){
+  const div=document.getElementById('cgc');
+  if(!gcLines.length){div.textContent='No G-code yet — slice the model first.';return;}
+  const max=5000;
+  div.innerHTML=gcLines.slice(0,max).map(colorGc).join('\n');
+  if(gcLines.length>max) div.innerHTML+=`\n<span style="color:var(--mu)">… +${gcLines.length-max} more lines</span>`;
+}
+function gcRight(){
+  document.getElementById('gcprev').innerHTML=gcLines.slice(0,120).map(l=>`<div>${colorGc(l)}</div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════
+// VIEW / TAB SWITCHING
+// ═══════════════════════════════════════════════════════════
+function setView(v){
+  viewMode=v;
+  ['3d','layer','gcode'].forEach(n=>document.getElementById('vb'+n).classList.toggle('on',n===v));
+  document.getElementById('c3d').style.display=v==='3d'?'':'none';
+  document.getElementById('c2d').style.display=v==='layer'?'':'none';
+  document.getElementById('cgc').style.display=v==='gcode'?'':'none';
+  if(v==='layer'&&layers.length) render2D(curLayer);
+  if(v==='gcode') renderGcView();
+}
+function setPTab(i){
+  [0,1,2].forEach(n=>{
+    document.getElementById('pt'+n).classList.toggle('on',n===i);
+    document.getElementById('pp'+n).style.display=n===i?'':'none';
+  });
+}
+function setPat(pat,el){
+  P.infPat=pat;
+  document.querySelectorAll('.pbtn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+}
+
+// ═══════════════════════════════════════════════════════════
+// MATERIAL PRESETS
+// ═══════════════════════════════════════════════════════════
+function applyPreset(){
+  const m=document.getElementById('sMat').value;
+  const pr={
+    pla:   {nz:220,nzF:225,bd:60,bdF:65,spOw:50,spIw:80,spInf:150},
+    'pla+':{nz:230,nzF:235,bd:65,bdF:70,spOw:50,spIw:80,spInf:150},
+    petg:  {nz:240,nzF:245,bd:70,bdF:75,spOw:40,spIw:60,spInf:100},
+    abs:   {nz:250,nzF:255,bd:100,bdF:105,spOw:40,spIw:60,spInf:80},
+    tpu:   {nz:230,nzF:235,bd:40,bdF:45,spOw:20,spIw:30,spInf:40},
+    asa:   {nz:255,nzF:260,bd:100,bdF:105,spOw:40,spIw:60,spInf:80}
+  }[m];
+  if(!pr) return;
+  Object.assign(P,pr);
+  document.getElementById('nNz').value=pr.nz;document.getElementById('nNzF').value=pr.nzF;
+  document.getElementById('nBd').value=pr.bd;document.getElementById('nBdF').value=pr.bdF;
+  document.getElementById('nSOW').value=pr.spOw;document.getElementById('nSIW').value=pr.spIw;
+  document.getElementById('nSInf').value=pr.spInf;
+  notify('info',`Preset: ${m.toUpperCase()}`);
+}
+
+// ═══════════════════════════════════════════════════════════
+// DRAG & DROP
+// ═══════════════════════════════════════════════════════════
+function setupDrop(){
+  const vp=document.getElementById('vp');
+  const dz=document.getElementById('dz');
+  vp.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over');});
+  vp.addEventListener('dragleave',()=>dz.classList.remove('over'));
+  vp.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f)loadFile(f);});
+  dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over');});
+  dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f)loadFile(f);});
+}
+
+// ═══════════════════════════════════════════════════════════
+// CTX MENU / UI HELPERS
+// ═══════════════════════════════════════════════════════════
+function sCtx(e){const m=document.getElementById('ctx');m.style.left=e.clientX+'px';m.style.top=e.clientY+'px';m.classList.add('on');}
+function hCtx(){document.getElementById('ctx').classList.remove('on');}
+function showP(on,msg,pct){
+  document.getElementById('pbar').style.display=on?'block':'none';
+  document.getElementById('pmsg').style.display=on?'block':'none';
+  if(msg) document.getElementById('pmsg').textContent=msg;
+  if(pct!==undefined) document.getElementById('pfill').style.width=pct+'%';
+}
+function setStatus(t,msg){
+  document.getElementById('sdot').className='dot'+(t?' '+t:'');
+  document.getElementById('stxt').textContent=msg;
+}
+let _nt;
+function notify(type,msg){
+  const n=document.getElementById('notif');
+  n.textContent=msg;n.className='notif '+type;
+  clearTimeout(_nt);
+  setTimeout(()=>n.classList.add('show'),10);
+  _nt=setTimeout(()=>n.classList.remove('show'),3800);
+}
+function sl(ms){return new Promise(r=>setTimeout(r,ms));}
+
+// ═══════════════════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════════════════
+window.addEventListener('load',()=>{
+  // Delay Three.js init by one RAF so layout is fully calculated
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      initThree();
+      setupDrop();
+      setPTab(0);
+      setTool('move');
+      notify('info','NeoSlicer Pro ready — load an STL to begin');
+      window.addEventListener('resize',()=>{clearTimeout(_rsz);_rsz=setTimeout(onResize,80);});
+    });
+  });
+});
+let _rsz;
+</script>
+</body>
+</html>
